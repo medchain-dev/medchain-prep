@@ -1,0 +1,145 @@
+Organizations:
+  - &OrdererOrg
+    Name: OrdererOrg
+    ID: OrdererMSP
+    MSPDir: organizations/ordererOrganizations/certchain.test/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Writers:
+        Type: Signature
+        Rule: "OR('OrdererMSP.member')"
+      Admins:
+        Type: Signature
+        Rule: "OR('OrdererMSP.admin')"
+    OrdererEndpoints:
+      - orderer.certchain.test:7050
+
+  - &University
+    Name: UniversityMSP
+    ID: UniversityMSP
+    MSPDir: organizations/peerOrganizations/university.certchain.test/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('UniversityMSP.admin', 'UniversityMSP.peer', 'UniversityMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('UniversityMSP.admin', 'UniversityMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('UniversityMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('UniversityMSP.peer')"
+    AnchorPeers:                    # how the other org's peer finds this org (gossip)
+      - Host: peer0.university.certchain.test
+        Port: 7051
+
+  - &Employer
+    Name: EmployerMSP
+    ID: EmployerMSP
+    MSPDir: organizations/peerOrganizations/employer.certchain.test/msp
+    Policies:
+      Readers:
+        Type: Signature
+        Rule: "OR('EmployerMSP.admin', 'EmployerMSP.peer', 'EmployerMSP.client')"
+      Writers:
+        Type: Signature
+        Rule: "OR('EmployerMSP.admin', 'EmployerMSP.client')"
+      Admins:
+        Type: Signature
+        Rule: "OR('EmployerMSP.admin')"
+      Endorsement:
+        Type: Signature
+        Rule: "OR('EmployerMSP.peer')"
+    AnchorPeers:
+      - Host: peer0.employer.certchain.test
+        Port: 9051
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V2_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true                      # needed for private-data purge
+
+Application: &ApplicationDefaults
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:           # who must approve a chaincode definition
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"  # with 2 orgs: both
+    Endorsement:                    # default endorsement policy for chaincodes
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  BatchTimeout: 2s                  # cut a block at least every 2 seconds ...
+  BatchSize:
+    MaxMessageCount: 10             # ... or when it holds 10 transactions
+    AbsoluteMaxBytes: 99 MB
+    PreferredMaxBytes: 512 KB
+  Organizations:
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:                # who may sign blocks
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  CertChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      OrdererType: etcdraft         # Raft; Toy 3 switches to BFT
+      EtcdRaft:
+        Consenters:
+          - Host: orderer.certchain.test
+            Port: 7050
+            ClientTLSCert: organizations/ordererOrganizations/certchain.test/orderers/orderer.certchain.test/tls/server.crt
+            ServerTLSCert: organizations/ordererOrganizations/certchain.test/orderers/orderer.certchain.test/tls/server.crt
+      Organizations:
+        - *OrdererOrg
+      Capabilities: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *University
+        - *Employer
+      Capabilities: *ApplicationCapabilities

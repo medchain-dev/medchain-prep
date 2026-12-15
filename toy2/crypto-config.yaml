@@ -1,0 +1,32 @@
+OrdererOrgs:
+  - Name: Orderer
+    Domain: certchain.test          # .test is reserved for testing, never a real domain
+    EnableNodeOUs: true             # certificates carry a role: admin, peer, orderer or client
+    Specs:
+      - Hostname: orderer           # -> orderer.certchain.test
+        SANS:                       # extra names the TLS certificate is valid for,
+          - localhost               # so CLI tools on the host can connect via localhost
+          - 127.0.0.1
+
+PeerOrgs:
+  - Name: University
+    Domain: university.certchain.test
+    EnableNodeOUs: true
+    Template:
+      Count: 1                      # one peer: peer0.university.certchain.test
+      SANS:
+        - localhost
+        - 127.0.0.1
+    Users:
+      Count: 1                      # User1 (plus the Admin that is always created)
+
+  - Name: Employer
+    Domain: employer.certchain.test
+    EnableNodeOUs: true
+    Template:
+      Count: 1                      # peer0.employer.certchain.test
+      SANS:
+        - localhost
+        - 127.0.0.1
+    Users:
+      Count: 1
