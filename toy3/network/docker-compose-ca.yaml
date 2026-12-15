@@ -1,0 +1,85 @@
+networks:
+  pharmatrace:
+    name: pharmatrace_net
+
+    
+services:
+  ca.manufacturer.example.com:
+    image: hyperledger/fabric-ca:1.5.17
+    container_name: ca.manufacturer.example.com
+    environment:
+      - FABRIC_CA_SERVER_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-manufacturer
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_CSR_HOSTS=localhost,ca.manufacturer.example.com
+      - FABRIC_CA_SERVER_PORT=7054
+      - FABRIC_CA_SERVER_OPERATIONS_LISTENADDRESS=0.0.0.0:17054
+      - FABRIC_CA_SERVER_CSR_CN=ca.manufacturer.example.com
+    command: sh -c 'fabric-ca-server start -b admin:adminpw'
+    ports:
+      - "7054:7054"
+      - "17054:17054"
+    volumes:
+      - ./generated/fabric-ca/manufacturer:/etc/hyperledger/fabric-ca-server
+    networks:
+      - pharmatrace
+
+  ca.distributor.example.com:
+    image: hyperledger/fabric-ca:1.5.17
+    container_name: ca.distributor.example.com
+    environment:
+      - FABRIC_CA_SERVER_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-distributor
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_CSR_HOSTS=localhost,ca.distributor.example.com
+      - FABRIC_CA_SERVER_PORT=8054
+      - FABRIC_CA_SERVER_OPERATIONS_LISTENADDRESS=0.0.0.0:18054
+      - FABRIC_CA_SERVER_CSR_CN=ca.distributor.example.com
+    command: sh -c 'fabric-ca-server start -b admin:adminpw'
+    ports:
+      - "8054:8054"
+      - "18054:18054"
+    volumes:
+      - ./generated/fabric-ca/distributor:/etc/hyperledger/fabric-ca-server
+    networks:
+      - pharmatrace
+
+  ca.pharmacy.example.com:
+    image: hyperledger/fabric-ca:1.5.17
+    container_name: ca.pharmacy.example.com
+    environment:
+      - FABRIC_CA_SERVER_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-pharmacy
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_CSR_HOSTS=localhost,ca.pharmacy.example.com
+      - FABRIC_CA_SERVER_PORT=9054
+      - FABRIC_CA_SERVER_OPERATIONS_LISTENADDRESS=0.0.0.0:19054
+      - FABRIC_CA_SERVER_CSR_CN=ca.pharmacy.example.com
+    command: sh -c 'fabric-ca-server start -b admin:adminpw'
+    ports:
+      - "9054:9054"
+      - "19054:19054"
+    volumes:
+      - ./generated/fabric-ca/pharmacy:/etc/hyperledger/fabric-ca-server
+    networks:
+      - pharmatrace
+
+  ca.regulator.example.com:
+    image: hyperledger/fabric-ca:1.5.17
+    container_name: ca.regulator.example.com
+    environment:
+      - FABRIC_CA_SERVER_HOME=/etc/hyperledger/fabric-ca-server
+      - FABRIC_CA_SERVER_CA_NAME=ca-regulator
+      - FABRIC_CA_SERVER_TLS_ENABLED=true
+      - FABRIC_CA_SERVER_CSR_HOSTS=localhost,ca.regulator.example.com
+      - FABRIC_CA_SERVER_PORT=10054
+      - FABRIC_CA_SERVER_OPERATIONS_LISTENADDRESS=0.0.0.0:20054
+      - FABRIC_CA_SERVER_CSR_CN=ca.regulator.example.com
+    command: sh -c 'fabric-ca-server start -b admin:adminpw'
+    ports:
+      - "10054:10054"
+      - "20054:20054"
+    volumes:
+      - ./generated/fabric-ca/regulator:/etc/hyperledger/fabric-ca-server
+    networks:
+      - pharmatrace

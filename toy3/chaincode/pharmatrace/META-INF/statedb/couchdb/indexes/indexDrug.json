@@ -1,0 +1,11 @@
+{
+    "index": {
+        "fields": [
+            "docType",
+            "drug"
+        ]
+    },
+    "ddoc": "indexDrugDoc",
+    "name": "indexDrug",
+    "type": "json"
+}

@@ -20,3 +20,7 @@ channel-artifacts/
 # Local test/sample artifacts & OS files
 *.pdf
 .DS_Store
+
+# Toy 3 generated network artifacts & binary
+**/generated/
+**/pharmatrace/pharmatrace

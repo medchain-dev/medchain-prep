@@ -1,0 +1,223 @@
+Organizations:
+  - &Manufacturer
+      Name: ManufacturerMSP
+      ID: ManufacturerMSP
+      MSPDir: ../generated/organizations/manufacturer/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('ManufacturerMSP.admin', 'ManufacturerMSP.peer', 'ManufacturerMSP.client', 'ManufacturerMSP.orderer')"
+        Writers:
+          Type: Signature
+          Rule: "OR('ManufacturerMSP.admin', 'ManufacturerMSP.client', 'ManufacturerMSP.orderer')"
+        Admins:
+          Type: Signature
+          Rule: "OR('ManufacturerMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('ManufacturerMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.manufacturer.example.com
+          Port: 7051
+      OrdererEndpoints:
+        - orderer.manufacturer.example.com:7050
+
+  - &Distributor
+      Name: DistributorMSP
+      ID: DistributorMSP
+      MSPDir: ../generated/organizations/distributor/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('DistributorMSP.admin', 'DistributorMSP.peer', 'DistributorMSP.client', 'DistributorMSP.orderer')"
+        Writers:
+          Type: Signature
+          Rule: "OR('DistributorMSP.admin', 'DistributorMSP.client', 'DistributorMSP.orderer')"
+        Admins:
+          Type: Signature
+          Rule: "OR('DistributorMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('DistributorMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.distributor.example.com
+          Port: 8051
+      OrdererEndpoints:
+        - orderer.distributor.example.com:8050
+
+  - &Pharmacy
+      Name: PharmacyMSP
+      ID: PharmacyMSP
+      MSPDir: ../generated/organizations/pharmacy/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('PharmacyMSP.admin', 'PharmacyMSP.peer', 'PharmacyMSP.client', 'PharmacyMSP.orderer')"
+        Writers:
+          Type: Signature
+          Rule: "OR('PharmacyMSP.admin', 'PharmacyMSP.client', 'PharmacyMSP.orderer')"
+        Admins:
+          Type: Signature
+          Rule: "OR('PharmacyMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('PharmacyMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.pharmacy.example.com
+          Port: 9051
+      OrdererEndpoints:
+        - orderer.pharmacy.example.com:9050
+
+  - &Regulator
+      Name: RegulatorMSP
+      ID: RegulatorMSP
+      MSPDir: ../generated/organizations/regulator/msp
+      Policies:
+        Readers:
+          Type: Signature
+          Rule: "OR('RegulatorMSP.admin', 'RegulatorMSP.peer', 'RegulatorMSP.client', 'RegulatorMSP.orderer')"
+        Writers:
+          Type: Signature
+          Rule: "OR('RegulatorMSP.admin', 'RegulatorMSP.client', 'RegulatorMSP.orderer')"
+        Admins:
+          Type: Signature
+          Rule: "OR('RegulatorMSP.admin')"
+        Endorsement:
+          Type: Signature
+          Rule: "OR('RegulatorMSP.peer')"
+      AnchorPeers:
+        - Host: peer0.regulator.example.com
+          Port: 10051
+      OrdererEndpoints:
+        - orderer.regulator.example.com:10050
+
+Capabilities:
+  Channel: &ChannelCapabilities
+    V3_0: true
+  Orderer: &OrdererCapabilities
+    V2_0: true
+  Application: &ApplicationCapabilities
+    V2_5: true
+
+Application: &ApplicationDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    LifecycleEndorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+    Endorsement:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Endorsement"
+  Capabilities:
+    <<: *ApplicationCapabilities
+
+Orderer: &OrdererDefaults
+  OrdererType: BFT
+  BatchTimeout: 2s
+  BatchSize:
+    MaxMessageCount: 500
+    AbsoluteMaxBytes: 98 MB
+    PreferredMaxBytes: 512 KB
+  ConsenterMapping:
+    - ID: 1
+      Host: orderer.manufacturer.example.com
+      Port: 7050
+      MSPID: ManufacturerMSP
+      Identity: ../generated/organizations/manufacturer/orderers/orderer.manufacturer.example.com/msp/signcerts/cert.pem
+      ClientTLSCert: ../generated/organizations/manufacturer/orderers/orderer.manufacturer.example.com/tls/signcerts/cert.pem
+      ServerTLSCert: ../generated/organizations/manufacturer/orderers/orderer.manufacturer.example.com/tls/signcerts/cert.pem
+    - ID: 2
+      Host: orderer.distributor.example.com
+      Port: 8050
+      MSPID: DistributorMSP
+      Identity: ../generated/organizations/distributor/orderers/orderer.distributor.example.com/msp/signcerts/cert.pem
+      ClientTLSCert: ../generated/organizations/distributor/orderers/orderer.distributor.example.com/tls/signcerts/cert.pem
+      ServerTLSCert: ../generated/organizations/distributor/orderers/orderer.distributor.example.com/tls/signcerts/cert.pem
+    - ID: 3
+      Host: orderer.pharmacy.example.com
+      Port: 9050
+      MSPID: PharmacyMSP
+      Identity: ../generated/organizations/pharmacy/orderers/orderer.pharmacy.example.com/msp/signcerts/cert.pem
+      ClientTLSCert: ../generated/organizations/pharmacy/orderers/orderer.pharmacy.example.com/tls/signcerts/cert.pem
+      ServerTLSCert: ../generated/organizations/pharmacy/orderers/orderer.pharmacy.example.com/tls/signcerts/cert.pem
+    - ID: 4
+      Host: orderer.regulator.example.com
+      Port: 10050
+      MSPID: RegulatorMSP
+      Identity: ../generated/organizations/regulator/orderers/orderer.regulator.example.com/msp/signcerts/cert.pem
+      ClientTLSCert: ../generated/organizations/regulator/orderers/orderer.regulator.example.com/tls/signcerts/cert.pem
+      ServerTLSCert: ../generated/organizations/regulator/orderers/orderer.regulator.example.com/tls/signcerts/cert.pem
+  SmartBFT:
+    # Sample configtx.yaml ke SmartBFT options yahan paste karein
+    RequestBatchMaxCount: 100
+    RequestBatchMaxInterval: 50ms
+    RequestBatchMaxBytes: 10485760
+    IncomingMessageBufferSize: 200
+    RequestPoolSize: 100000
+    RequestForwardTimeout: 2s
+    RequestComplainTimeout: 20s
+    RequestAutoRemoveTimeout: 3m0s
+    ViewChangeResendInterval: 5s
+    ViewChangeTimeout: 20s
+    LeaderHeartbeatTimeout: 1m0s
+    LeaderHeartbeatCount: 10
+    CollectTimeout: 1s
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+    BlockValidation:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+  Capabilities:
+    <<: *OrdererCapabilities
+
+Channel: &ChannelDefaults
+  Policies:
+    Readers:
+      Type: ImplicitMeta
+      Rule: "ANY Readers"
+    Writers:
+      Type: ImplicitMeta
+      Rule: "ANY Writers"
+    Admins:
+      Type: ImplicitMeta
+      Rule: "MAJORITY Admins"
+  Capabilities:
+    <<: *ChannelCapabilities
+
+Profiles:
+  PharmaChannel:
+    <<: *ChannelDefaults
+    Orderer:
+      <<: *OrdererDefaults
+      Organizations:
+        - *Manufacturer
+        - *Distributor
+        - *Pharmacy
+        - *Regulator
+      Capabilities:
+        <<: *OrdererCapabilities
+    Application:
+      <<: *ApplicationDefaults
+      Organizations:
+        - *Manufacturer
+        - *Distributor
+        - *Pharmacy
+        - *Regulator
+      Capabilities:
+        <<: *ApplicationCapabilities
