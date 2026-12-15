@@ -1,0 +1,22 @@
+# Go binaries & build artifacts
+**/chaincode-go
+**/assetTransfer
+*.exe
+*.out
+*.test
+
+# Go vendor directories (regenerate with `go mod vendor` before packaging)
+vendor/
+**/vendor/
+
+# Hyperledger Fabric generated crypto, channels & packages
+organizations/
+**/organizations/
+channel-artifacts/
+**/channel-artifacts/
+*.tar.gz
+*.block
+
+# Local test/sample artifacts & OS files
+*.pdf
+.DS_Store
