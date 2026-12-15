@@ -204,8 +204,3 @@ done
 echo "==============================="
 echo "Summary: $PASS_COUNT passed, $FAIL_COUNT failed"
 [ "$FAIL_COUNT" -eq 0 ]
-
-
-echo "==============================="
-echo "Summary: $PASS_COUNT passed, $FAIL_COUNT failed"
-[ "$FAIL_COUNT" -eq 0 ]

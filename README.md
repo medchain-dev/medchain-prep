@@ -20,10 +20,10 @@ All three projects were built and verified on the following toolchain (Linux / W
 - **Hyperledger Fabric binaries & Docker images:** `v3.1.5` (`peer`, `orderer`, `osnadmin`, `cryptogen`, `configtxgen`, `fabric-ccenv`)
 - **Fabric CA client & server:** `v1.5.17` (`fabric-ca-client`)
 - **Docker Engine & Compose plugin:** Docker `v29+` / Compose v2+
-- **Go:** `1.22+` (tested on Go `1.27.4`)
+- **Go:** `1.25+` for Toy 1 (`go.mod` specifies `1.25.0`), `1.22+` for Toy 2/3 (all tested on Go `1.27.4`)
 - **Utilities:** `jq`, `openssl`, `curl`, `sha256sum`
 - **`fabric-samples` location:** Expected at `~/medchain/fabric-samples`
-  - Toy 1's `toy1/env.sh`, `toy1/client/main.go`, and Toy 3's `up.sh`/`test.sh` read Fabric binaries/config or `test-network` crypto paths from `$HOME/medchain/fabric-samples`.
+  - `toy1/client/main.go` and Toy 3's `up.sh`/`test.sh` read Fabric binaries/config or `test-network` crypto paths from `$HOME/medchain/fabric-samples`; `toy1/env.sh` sets `TN=$PWD` and expects to be sourced from inside `test-network`.
   - Toy 2's `toy2/env.sh` defaults to `FABRIC_SAMPLES=${FABRIC_SAMPLES:-$HOME/medchain/fabric-samples}` (override with `export FABRIC_SAMPLES=/path/to/fabric-samples` if installed elsewhere).
 
 > **Why `go mod vendor` is run before packaging even though `vendor/` is in `.gitignore`:**
@@ -41,7 +41,7 @@ In Toy 3 (with `cryptogen` disallowed), every identity goes through two steps on
 1. **`fabric-ca-client register`** (done by `ca-admin`) declares an account, secret, type (`peer`, `orderer`, `admin`, `client`), and optional eCert attributes (e.g., `role=producer:ecert` in Toy 3 or `role=labtech:ecert` in Toy 1).
 2. **`fabric-ca-client enroll`** exchanges that secret for a signed X.509 certificate and private key.
    - A **default enroll** issues the node/user's **MSP identity** (`msp/signcerts/cert.pem`) used to sign transactions and blocks.
-   - A **second enroll with `--enrollment.profile tls`** issues the **TLS keypair** (`tls/server.crt`, `tls/server.key`, `tls/ca.crt`) used strictly for encrypted gRPC transport between peers, orderers, and CLI clients.
+   - A **second enroll with `--enrollment.profile tls`** issues the **TLS keypair** (`signcerts/cert.pem`, `keystore/*_sk`, `tlscacerts/*.pem` — copied by `up.sh` to `tls/server.crt`, `tls/server.key`, `tls/ca.crt`) used strictly for encrypted gRPC transport between peers, orderers, and CLI clients.
 
 ### 2.3 CN vs SAN (`--csr.hosts` and `SANS`)
 Modern gRPC/TLS verifies the server hostname against the certificate's **Subject Alternative Names (SANs)**, not the Common Name (CN). When containers talk to `peer0.manufacturer.example.com` over the Docker network while host CLI scripts connect to `localhost:7051`, both names must be embedded in the TLS cert — via `SANS: [localhost, 127.0.0.1]` in Toy 2 (`crypto-config.yaml`) and `--csr.hosts "$host" --csr.hosts localhost` in Toy 3 (`up.sh`).
@@ -115,7 +115,7 @@ A diagnostic lab (`Org1MSP`) records cryptographic proof of lab test reports on 
    ```
 4. **Run Gateway Client Flows:**
    ```bash
-   # Terminal 1: event listener
+   # Terminal 1: event listener (or run /tmp/toy1-client built in step 1)
    cd ~/medchain-prep/toy1/client && go run . listen
 
    # Terminal 2: add, query, verify, grant, read, revoke
@@ -142,7 +142,7 @@ A diagnostic lab (`Org1MSP`) records cryptographic proof of lab test reports on 
 A **guided custom 2-organization network** (`cryptogen`-based, built without `test-network`): a University (`UniversityMSP`) issues and revokes degree certificates on `certchannel`, while an Employer (`EmployerMSP`) verifies candidate PDFs (`VALID`, `REVOKED`, `MISMATCH`, `NOT_FOUND`).
 
 ### Implemented Components
-- **Network Configs:** `crypto-config.yaml` (`OrdererOrg`, `University`, `Employer`, `EnableNodeOUs: true`, `SANS`), `configtx.yaml` (single-node `etcdraft` orderer, `AnchorPeers`, `CertChannel` profile), `compose.yaml` (3 containers on `certchain_net` with TLS, health endpoints, named ledger volumes, and Docker socket mount), `peercfg/core.yaml`, and `env.sh` (`as_university`, `as_employer`, `cc_invoke`, `cc_query`).
+- **Network Configs:** `crypto-config.yaml` (`Orderer`, `University`, `Employer`, `EnableNodeOUs: true`, `SANS`), `configtx.yaml` (single-node `etcdraft` orderer, `AnchorPeers`, `CertChannel` profile), `compose.yaml` (3 containers on `certchain_net` with TLS, health endpoints, named ledger volumes, and Docker socket mount), `peercfg/core.yaml`, and `env.sh` (`as_university`, `as_employer`, `cc_invoke`, `cc_query`).
 - **Chaincode (`toy2/chaincode/certificate/certificate.go`):** `IssueCertificate`, `RevokeCertificate`, `ReadCertificate`, `VerifyCertificate`, `GetAllCertificates` with `OR('UniversityMSP.peer')` endorsement policy.
 
 ### How to Run & Test (`toy2/`)
@@ -156,7 +156,7 @@ A **guided custom 2-organization network** (`cryptogen`-based, built without `te
    cryptogen generate --config=crypto-config.yaml --output=organizations
    configtxgen -configPath . -profile CertChannel \
      -outputBlock channel-artifacts/certchannel.block -channelID certchannel
-   docker compose up -d
+   docker compose up -d && sleep 3
    ```
 2. **Join Orderer (`osnadmin`) & Peers to `certchannel`:**
    ```bash
